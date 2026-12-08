@@ -33,16 +33,12 @@
     color: #ffffff; border-color: #d4af37;
     box-shadow: 0 0 15px rgba(29, 92, 168, 0.4);
   }
-  .caja-nombre {
-    display: flex; align-items: center; gap: 8px;
-  }
   .caja-nombre input {
     border: 1px solid #b8d0eb; border-radius: 20px; padding: 7px 14px;
     font-family: Georgia, serif; font-size: 13.5px; color: #162b4d;
-    outline: none; background: #f9fbfe; width: 210px;
+    outline: none; background: #f9fbfe; width: 220px;
   }
   .caja-nombre input:focus { border-color: #d4af37; background: #ffffff; }
-
   .cabecera { text-align: center; margin-bottom: 26px; }
   .sello {
     display: inline-block; padding: 5px 20px; border-radius: 30px;
@@ -52,11 +48,8 @@
   }
   h1 { font-size: 36px; color: #0f2547; margin: 5px 0 6px 0; letter-spacing: 1px; }
   .adorno { color: #d4af37; font-size: 22px; margin: 8px 0; }
-  .saludo-personal {
-    font-size: 17px; color: #1d5ca8; font-weight: bold; margin-bottom: 6px;
-  }
+  .saludo-personal { font-size: 17px; color: #1d5ca8; font-weight: bold; margin-bottom: 6px; }
   .intro { font-size: 15.5px; color: #2d466b; max-width: 530px; margin: 0 auto; line-height: 1.55; }
-
   .tarjeta {
     background: #f9fbfe; border: 1.5px solid #b8d0eb; border-radius: 14px;
     padding: 18px 20px; margin-bottom: 18px; transition: all 0.3s ease;
@@ -88,22 +81,15 @@
   }
   textarea::placeholder { color: #829ab8; font-style: italic; }
   textarea:focus { border-color: #1d5ca8; }
-
   .tarjeta-sorpresa {
     display: none;
     background: linear-gradient(180deg, #f2f7fd 0%, #e3eefb 100%);
     border: 2px solid #d4af37; border-radius: 16px; padding: 22px;
     margin: 22px 0; text-align: center;
     box-shadow: 0 8px 24px rgba(22, 43, 77, 0.12);
-    animation: aparecer 0.6s ease;
-  }
-  @keyframes aparecer {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
   }
   .tarjeta-sorpresa h3 { margin: 0 0 8px 0; color: #0f2547; font-size: 20px; }
   .tarjeta-sorpresa p { margin: 0; color: #2d466b; font-style: italic; font-size: 15.5px; line-height: 1.5; }
-
   .pie { text-align: center; margin-top: 24px; }
   .botones-finales { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
   .btn {
@@ -201,6 +187,7 @@
   let audioCtx = null;
   let intervaloMusica = null;
   let musicaActiva = false;
+  let pasoAcorde = 0;
 
   function alternarMusica() {
     const btn = document.getElementById('btn-musica');
@@ -208,12 +195,14 @@
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
-      if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
       musicaActiva = true;
       btn.classList.add('activa');
       btn.textContent = '⏸️ Pausar música de calma';
       tocarAcordeSuave();
-      intervaloMusica = setInterval(tocarAcordeSuave, 4500);
+      intervaloMusica = setInterval(tocarAcordeSuave, 4000);
     } else {
       musicaActiva = false;
       clearInterval(intervaloMusica);
@@ -230,4 +219,11 @@
       [174.61, 220.00, 261.63, 349.23],
       [196.00, 246.94, 293.66, 392.00]
     ];
-    const acorde = acordes[Math.floor(Math.random() * acordes.length)];
+    const acorde = acordes[pasoAcorde % acordes.length];
+    pasoAcorde++;
+    const ahora = audioCtx.currentTime;
+
+    acorde.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
